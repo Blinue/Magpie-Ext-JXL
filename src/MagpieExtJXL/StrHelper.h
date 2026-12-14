@@ -1,6 +1,7 @@
 #pragma once
 #include <string>
 #include <charconv>
+#include <cwctype>
 
 namespace MagpieExtJXL {
 
@@ -18,31 +19,18 @@ struct StrHelper {
 		return std::char_traits<CHAR_T>::length(str);
 	}
 
-	template <typename T, std::enable_if_t<std::is_arithmetic_v<T>, int> = 0>
-	static std::string ToString(T value) noexcept {
-		// 可以容纳所有算数类型，来自
-		// https://github.com/microsoft/STL/blob/edd1486e5fe753616b6fd3695da96f352b4092d2/stl/inc/format#L1719-L1729
-		// 不要直接构造 std::string，这样无法利用 SSO。
-		std::array<char, 24> buffer;
-
-		std::to_chars_result result = std::to_chars(buffer.data(), buffer.data() + buffer.size(), value);
-		assert(result.ec == std::errc{});
-		return std::string(buffer.data(), result.ptr);
+	static char tolower(char c) noexcept {
+		return (char)std::tolower(static_cast<unsigned char>(c));
 	}
 
-	template <typename T, std::enable_if_t<std::is_arithmetic_v<T>, int> = 0>
-	static std::wstring ToWString(T value) noexcept {
-		if constexpr (std::is_integral_v<T>) {
-			// 对于整数 STL 的实现很高效
-			return std::to_wstring(value);
-		} else {
-			std::string temp = ToString(value);
-			std::wstring result(temp.size(), 0);
-			// 全是 ASCII 字符，可以直接复制
-			for (size_t i = 0; i < temp.size(); ++i) {
-				result[i] = temp[i];
-			}
-			return result;
+	static wchar_t tolower(wchar_t c) noexcept {
+		return (wchar_t)std::towlower(c);
+	}
+
+	template <typename CHAR_T>
+	static void ToLowerCase(std::basic_string<CHAR_T>& str) noexcept {
+		for (CHAR_T& c : str) {
+			c = tolower(c);
 		}
 	}
 

@@ -52,12 +52,15 @@ public:
 
 	void Info(wil::zstring_view msg, const SourceLocation& location = SourceLocation::Current()) noexcept;
 	void Win32Info(wil::zstring_view msg, const SourceLocation& location = SourceLocation::Current()) noexcept;
+	void ComInfo(wil::zstring_view msg, HRESULT hr, const SourceLocation& location = SourceLocation::Current()) noexcept;
 
 	void Warn(wil::zstring_view msg, const SourceLocation& location = SourceLocation::Current()) noexcept;
 	void Win32Warn(wil::zstring_view msg, const SourceLocation& location = SourceLocation::Current()) noexcept;
+	void ComWarn(wil::zstring_view msg, HRESULT hr, const SourceLocation& location = SourceLocation::Current()) noexcept;
 
 	void Error(wil::zstring_view msg, const SourceLocation& location = SourceLocation::Current()) noexcept;
 	void Win32Error(wil::zstring_view msg, const SourceLocation& location = SourceLocation::Current()) noexcept;
+	void ComError(wil::zstring_view msg, HRESULT hr, const SourceLocation& location = SourceLocation::Current()) noexcept;
 
 private:
 	Logger() = default;

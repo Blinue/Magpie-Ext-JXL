@@ -31,3 +31,17 @@
 
 using namespace std::string_literals;
 using namespace std::string_view_literals;
+
+namespace MagpieExtJXL {
+
+template <typename T>
+constexpr inline T FLOAT_EPSILON = std::numeric_limits<T>::epsilon() * 100;
+
+// 不支持 nan 和无穷大
+template <typename T>
+static bool IsApprox(T l, T r) noexcept {
+	static_assert(std::is_floating_point_v<T>, "T 必须是浮点数类型");
+	return std::abs(l - r) < FLOAT_EPSILON<T>;
+}
+
+}

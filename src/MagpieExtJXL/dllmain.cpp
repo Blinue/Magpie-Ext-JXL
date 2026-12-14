@@ -1,6 +1,7 @@
 #include "pch.h"
-#include "MagpieExtApi.h"
+#include "LocalizationService.h"
 #include "Logger.h"
+#include "MagpieExtApi.h"
 #include "StrHelper.h"
 #include <jxl/codestream_header.h>
 #include <jxl/color_encoding.h>
@@ -12,27 +13,12 @@
 
 using namespace MagpieExtJXL;
 
-static wil::zstring_view IMAGE_QUALITY_OPTION_ID("imageQuality");
+static wil::zstring_view IMAGE_QUALITY_OPTION_ID = "imageQuality";
+// 对应 distance=0.6，经测试图像质量损失非常小
 static constexpr float IMAGE_QUALITY_DEFAULT_VALUE = 0.8f;
 
-static wil::zstring_view EFFORT_OPTION_ID("effort");
+static wil::zstring_view EFFORT_OPTION_ID = "effort";
 static constexpr int EFFORT_DEFAULT_VALUE = 7;
-
-template <typename T>
-constexpr inline T FLOAT_EPSILON = std::numeric_limits<T>::epsilon() * 100;
-
-// 不支持 nan 和无穷大
-template <typename T>
-static bool IsApprox(T l, T r) noexcept {
-	static_assert(std::is_floating_point_v<T>, "T 必须是浮点数类型");
-	return std::abs(l - r) < FLOAT_EPSILON<T>;
-}
-
-static void LogEncoderVersion() noexcept {
-	uint32_t version = JxlEncoderVersion();
-	Logger::Get().Info(fmt::format("libjxl 版本: {}.{}.{}",
-		version / 1000000, (version % 1000000) / 1000, version % 1000));
-}
 
 static bool WriteFile(HANDLE hFile, std::span<const uint8_t> data) noexcept {
 	DWORD written;
@@ -217,16 +203,24 @@ static HRESULT EncodeJxl(
 	return S_OK;
 }
 
-static void MagpieExtEntryImpl(MagpieHostApi* hostApi, MagpieExtContext context) {
+static void MagpieExtEntryImpl(MagpieHostApi* hostApi, MagpieExtContext context) noexcept {
 	Logger::Get().Initialize(hostApi, context);
 
-	LogEncoderVersion();
+	LocalizationService& ls = LocalizationService::Get();
+	ls.Initialize(hostApi, context);
 
+	// 记录 libjxl 版本
+	{
+		uint32_t version = JxlEncoderVersion();
+		Logger::Get().Info(fmt::format("libjxl 版本: {}.{}.{}",
+			version / 1000000, (version % 1000000) / 1000, version % 1000));
+	}
+	
 	MagpieImageEncoderOptionDesc optionDescs[] = {
 		{
 			.id = IMAGE_QUALITY_OPTION_ID.c_str(),
-			.name = "Image Quality",
-			.description = "值越大图像质量越高，1.0 为无损压缩",
+			.name = ls.GetLocalizedString(StrId::OptionImageQuality),
+			.description = ls.GetLocalizedString(StrId::OptionImageQualityDescription),
 			.type = MagpieOptionTypeFloat,
 			.floatOption = {
 				.defaultValue = IMAGE_QUALITY_DEFAULT_VALUE,
@@ -237,8 +231,8 @@ static void MagpieExtEntryImpl(MagpieHostApi* hostApi, MagpieExtContext context)
 		},
 		{
 			.id = EFFORT_OPTION_ID.c_str(),
-			.name = "Effort",
-			.description = "更大的值可以提高压缩率，但会减慢编码速度",
+			.name = ls.GetLocalizedString(StrId::OptionEffort),
+			.description = ls.GetLocalizedString(StrId::OptionEffortDescription),
 			.type = MagpieOptionTypeInt,
 			.intOption = {
 				.defaultValue = EFFORT_DEFAULT_VALUE,
@@ -251,9 +245,9 @@ static void MagpieExtEntryImpl(MagpieHostApi* hostApi, MagpieExtContext context)
 
 	MagpieImageEncoderDesc imageEncoderDesc = {
 		.id = "jxl",
-		.name = "JXL",
+		.name = "JPEG XL",
 		.fileExtension = "jxl",
-		.description = "JXL 是新一代图像格式",
+		.description = ls.GetLocalizedString(StrId::EncoderDescription),
 		.optionDescs = optionDescs,
 		.optionCount = (uint32_t)std::size(optionDescs),
 		.encode = &EncodeJxl

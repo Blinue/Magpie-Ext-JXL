@@ -2,6 +2,8 @@
 #include <stdint.h>
 #include <winerror.h>
 
+// 所有字符串使用 UTF-8 编码
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -142,17 +144,17 @@ struct MagpieExtensionDesc {
 };
 
 struct MagpieHostApi {
-	// 记录日志。message 不得为空或空字符串。
+	// 记录日志。message 不得为空或空字符串
 	HRESULT (*log)(
 		MagpieExtContext context,
 		MagpieLogSourceLocation sourceLocation,
 		MagpieLogLevel level,
 		const char* message
 	);
-	// 获取应用显示语言。language 不得为空。返回时 language 指向 BCP 47 标记，该字符串
-	// 在插件的生命周期内始终有效。检查 BCP 47 标记时应忽略大小写。
-	HRESULT (*getLanguage)(MagpieExtContext context, const char** language);
-	// 注册插件功能。
+	// 获取应用显示语言。langTag 不得为空。返回时 langTag 指向 BCP 47 标记，该字符串
+	// 在插件的生命周期内始终有效。检查 BCP 47 标记时应忽略大小写
+	HRESULT (*getLanguage)(MagpieExtContext context, const char** langTag);
+	// 注册插件功能
 	HRESULT (*registerExtension)(MagpieExtContext context, const MagpieExtensionDesc* desc);
 };
 

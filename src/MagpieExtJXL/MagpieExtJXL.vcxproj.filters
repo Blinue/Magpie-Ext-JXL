@@ -5,6 +5,7 @@
     <ClCompile Include="pch.cpp" />
     <ClCompile Include="StrHelper.cpp" />
     <ClCompile Include="Logger.cpp" />
+    <ClCompile Include="LocalizationService.cpp" />
   </ItemGroup>
   <ItemGroup>
     <Manifest Include="dll.manifest" />
@@ -15,6 +16,7 @@
     <ClInclude Include="StrHelper.h" />
     <ClInclude Include="Logger.h" />
     <ClInclude Include="Singleton.h" />
+    <ClInclude Include="LocalizationService.h" />
   </ItemGroup>
   <ItemGroup>
     <Text Include="conanfile.txt" />
