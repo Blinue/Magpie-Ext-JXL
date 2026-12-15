@@ -8,6 +8,10 @@
 extern "C" {
 #endif
 
+#define MAGPIE_EXT_API_VERSION 1
+
+#define MAGPIE_EXT_ENTRY MagpieExtEntry
+
 typedef void* MagpieExtContext;
 
 enum MagpieLogLevel {
@@ -104,10 +108,11 @@ struct MagpieImageEncoderDesc {
 	const MagpieImageEncoderOptionDesc* optionDescs;
 	uint32_t optionCount;
 
+	// 必需
 	// 像素格式始终是 R16G16B16_UINT16，但不同的色彩模式下颜色编码不同。
 	// SDR - 色域: sRGB    传递函数: sRGB
-	// WCG - 色域: BT.2100 传递函数: 伽马 2.4
-	// HDR - 色域: BT.2100 传递函数: PQ
+	// WCG - 色域: BT.2020 传递函数: 伽马 2.4
+	// HDR - 色域: BT.2020 传递函数: PQ
 	// 白点始终是 D65。
 	HRESULT (*encode)(
 		const MagpieOptionValue* optionValues,
@@ -139,11 +144,15 @@ struct MagpieEffectDesc {
 struct MagpieExtensionDesc {
 	const MagpieImageEncoderDesc* imageEncoderDescs;
 	uint32_t imageEncoderCount;
+
 	const MagpieEffectDesc* effectDescs;
 	uint32_t effectCount;
 };
 
 struct MagpieHostApi {
+	// 宿主环境的 API 版本，用于判断哪些接口可用
+	uint32_t apiVersion;
+
 	// 记录日志。message 不得为空或空字符串
 	HRESULT (*log)(
 		MagpieExtContext context,
@@ -151,14 +160,19 @@ struct MagpieHostApi {
 		MagpieLogLevel level,
 		const char* message
 	);
+
 	// 获取应用显示语言。langTag 不得为空。返回时 langTag 指向 BCP 47 标记，该字符串
 	// 在插件的生命周期内始终有效。检查 BCP 47 标记时应忽略大小写
 	HRESULT (*getLanguage)(MagpieExtContext context, const char** langTag);
+
 	// 注册插件功能
-	HRESULT (*registerExtension)(MagpieExtContext context, const MagpieExtensionDesc* desc);
+	HRESULT (*registerExtension)(
+		MagpieExtContext context,
+		const MagpieExtensionDesc* desc,
+		uint32_t apiVersion
+	);
 };
 
-#define MAGPIE_EXT_ENTRY MagpieExtEntry
 typedef void MagpieExtEntryFn(MagpieHostApi*, MagpieExtContext);
 
 #ifdef __cplusplus

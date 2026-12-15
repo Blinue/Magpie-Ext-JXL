@@ -17,7 +17,7 @@ static const char* EN_US_STRINGS[] = {
 static const char* ZH_HANS_STRINGS[] = {
 	"免版税的新一代图像编码格式，提供比传统 JPEG 更出色的图像质量和压缩比",
 	"图像质量",
-	"1.0 表示无损压缩",
+	"1 表示无损压缩",
 	"压缩强度",
 	"更大的值可以提高压缩率，但会减慢编码速度"
 };

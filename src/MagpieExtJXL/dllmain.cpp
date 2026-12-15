@@ -93,8 +93,8 @@ static HRESULT EncodeJxl(
 	JxlColorEncoding colorEncoding = {};
 
 	// SDR - 色域: sRGB    传递函数: sRGB
-	// WCG - 色域: BT.2100 传递函数: 伽马 2.4
-	// HDR - 色域: BT.2100 传递函数: PQ
+	// WCG - 色域: BT.2020 传递函数: 伽马 2.4
+	// HDR - 色域: BT.2020 传递函数: PQ
 	if (colorKind == MagpieColorKindSDR) {
 		JxlColorEncodingSetToSRGB(&colorEncoding, JXL_FALSE);
 	} else {
@@ -258,7 +258,7 @@ static void MagpieExtEntryImpl(MagpieHostApi* hostApi, MagpieExtContext context)
 		.imageEncoderCount = 1
 	};
 
-	hostApi->registerExtension(context, &extDesc);
+	hostApi->registerExtension(context, &extDesc, MAGPIE_EXT_API_VERSION);
 }
 
 extern "C" __declspec(dllexport) void MAGPIE_EXT_ENTRY(
