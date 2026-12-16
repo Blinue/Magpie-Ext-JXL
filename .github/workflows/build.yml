@@ -50,15 +50,15 @@ jobs:
           key: Conan-${{ hashFiles('src/**/conanfile.txt') }}-${{ matrix.compiler }}-${{ matrix.platform }}
 
       - name: Build
-        run: python scripts/publish.py --compiler=${{ matrix.compiler }} --platform=${{ case(matrix.platform == 'x86-64-v3', 'x64 --clang-target-march=x86-64-v3', matrix.platform) }}
+        id: build
+        run: |
+          python scripts/publish.py --compiler=${{ matrix.compiler }} --platform=${{ case(matrix.platform == 'x86-64-v3', 'x64 --clang-target-march=x86-64-v3', matrix.platform) }}
+          pkgPath = "./publish/MagpieExtJXL-dev-$(git rev-parse --short HEAD)-${{ matrix.compiler }}-${{ matrix.platform }}"
+          mv "./publish/${{ case(matrix.platform == 'x86-64-v3', 'x64', matrix.platform) }}/magpie-jxl.zip" "$pkgPath"
+          echo "pkg_path=$pkgPath" >> $env:GITHUB_OUTPUT
 
-      - name: Save hash
-        id: hash
-        run: echo "sha_short=$(git rev-parse --short HEAD)" >> $env:GITHUB_OUTPUT
-
-      - name: Store build
+      - name: Store package
         uses: actions/upload-artifact@v7
         with:
-          name: MagpieExtJXL-dev-${{ steps.hash.outputs.sha_short }}-${{ matrix.compiler }}-${{ matrix.platform }}
-          path: ./publish/${{ case(matrix.platform == 'x86-64-v3', 'x64', matrix.platform) }}/magpie-jxl.zip
+          path: ${{ steps.build.outputs.pkg_path }}
           archive: false
