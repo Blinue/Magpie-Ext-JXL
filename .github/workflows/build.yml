@@ -60,4 +60,5 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: MagpieExtJXL-dev-${{ steps.hash.outputs.sha_short }}-${{ matrix.compiler }}-${{ matrix.platform }}
-          path: ./publish/${{ case(matrix.platform == 'x86-64-v3', 'x64', matrix.platform) }}
+          path: ./publish/${{ case(matrix.platform == 'x86-64-v3', 'x64', matrix.platform) }}/magpie-jxl.zip
+          archive: false

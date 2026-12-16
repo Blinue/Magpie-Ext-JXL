@@ -1,9 +1,9 @@
 import sys
 import os
 import subprocess
-import glob
 import argparse
 import io
+import zipfile
 
 try:
     # https://docs.github.com/en/actions/learn-github-actions/variables
@@ -61,14 +61,25 @@ if p.returncode != 0:
 
 #####################################################################
 #
+# 创建扩展包
+#
+#####################################################################
+
+print("正在创建扩展包", flush=True)
+
+os.chdir("publish\\" + args.platform)
+
+with zipfile.ZipFile("magpie-jxl.zip", "w", zipfile.ZIP_DEFLATED) as zipFile:
+    zipFile.write("magpie-jxl.dll")
+    zipFile.write("..\\..\\magpie-ext.json", "magpie-ext.json")
+
+#####################################################################
+#
 # 清理不需要的文件
 #
 #####################################################################
 
 print("正在清理", flush=True)
-
-os.chdir("publish\\" + args.platform)
-
 
 # 删除文件，忽略错误
 def remove_file(file):
@@ -77,7 +88,6 @@ def remove_file(file):
     except:
         pass
 
-
-for pattern in ["*.lib", "*.exp"]:
-    for file in glob.glob(pattern):
+for file in os.listdir("."):
+    if file != "magpie-jxl.zip":
         remove_file(file)
