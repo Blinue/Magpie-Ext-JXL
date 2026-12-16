@@ -1,0 +1,12 @@
+{
+  "id": "magpie-jxl",
+  "name": "JPEG XL",
+  "description": {
+    "en-US": "Provides JPEG XL image encoding",
+    "zh-Hans": "提供 JPEG XL 图像格式的编码功能"
+  },
+  "author": "Blinue",
+  "home_page": "https://github.com/Blinue/Magpie-Ext-JXL",
+  "version": "1.0.0",
+  "has_dll": true
+}

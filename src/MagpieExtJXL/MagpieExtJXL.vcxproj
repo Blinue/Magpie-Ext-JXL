@@ -33,6 +33,8 @@
       <!-- 禁用 RTTI ，因为它会导致二进制膨胀 -->
       <RuntimeTypeInfo>false</RuntimeTypeInfo>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <DebugInformationFormat Condition="$(DisablePDB)">None</DebugInformationFormat>
+      <DisableAnalyzeExternal>true</DisableAnalyzeExternal>
       <!-- /utf-8: 源代码使用 UTF-8 格式 -->
       <!-- /Zc:__cplusplus: 更新 __cplusplus 宏 -->
       <!-- /volatile:iso: 禁用 volatile 的语义扩展 -->

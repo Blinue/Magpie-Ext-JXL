@@ -1,5 +1,5 @@
 [requires]
-fmt/12.1.0
+fmt/12.2.1
 libjxl/0.13.0
 
 [generators]
