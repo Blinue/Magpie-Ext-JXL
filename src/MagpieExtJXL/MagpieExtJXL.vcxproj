@@ -190,6 +190,7 @@ ClCompileWithExternalIncludeOptions = outputItems.ToArray();
     </ItemGroup>
   </Target>
   <ItemGroup>
+    <ClInclude Include="ByteBuffer.h" />
     <ClInclude Include="LocalizationService.h" />
     <ClInclude Include="Logger.h" />
     <ClInclude Include="MagpieExtApi.h" />

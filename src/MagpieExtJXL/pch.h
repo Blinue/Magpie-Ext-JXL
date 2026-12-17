@@ -34,6 +34,12 @@ using namespace std::string_view_literals;
 
 namespace MagpieExtJXL {
 
+// 表示默认初始化的标志
+struct for_overwrite_t {
+	explicit for_overwrite_t() = default;
+};
+constexpr inline for_overwrite_t for_overwrite{};
+
 template <typename T>
 constexpr inline T FLOAT_EPSILON = std::numeric_limits<T>::epsilon() * 100;
 

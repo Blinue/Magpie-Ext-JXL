@@ -17,6 +17,7 @@
     <ClInclude Include="Logger.h" />
     <ClInclude Include="Singleton.h" />
     <ClInclude Include="LocalizationService.h" />
+    <ClInclude Include="ByteBuffer.h" />
   </ItemGroup>
   <ItemGroup>
     <Text Include="conanfile.txt" />

@@ -1,4 +1,5 @@
 #include "pch.h"
+#include "ByteBuffer.h"
 #include "LocalizationService.h"
 #include "Logger.h"
 #include "MagpieExtApi.h"
@@ -79,7 +80,7 @@ static HRESULT EncodeJxl(
 	basicInfo.bits_per_sample = 16;
 
 	// 无损压缩下 uses_original_profile 必须设为 true；有损压缩下一般设为 false，否则会
-	// 有块状伪影，见 https://github.com/darktable-org/darktable/issues/19995
+	// 有块状伪影，见 https://github.com/libjxl/libjxl/issues/4552
 	if (isLossless) {
 		basicInfo.uses_original_profile = JXL_TRUE;
 	}
@@ -173,15 +174,18 @@ static HRESULT EncodeJxl(
 		return E_FAIL;
 	}
 
-	std::vector<uint8_t> buffer(1024);
-	uint8_t* nextOut = buffer.data();
-	uint64_t availOut = buffer.size();
+	uint64_t bufferSize = 1024;
+	ByteBuffer buffer(bufferSize, for_overwrite);
+
+	uint8_t* nextOut = buffer.Data();
+	uint64_t availOut = bufferSize;
+
 	while (true) {
 		status = JxlEncoderProcessOutput(encoder.get(), &nextOut, &availOut);
 		if (status == JXL_ENC_SUCCESS) {
 			// 最后一次写入
-			if (nextOut != buffer.data()) {
-				WriteFile(hFile.get(), std::span(buffer.data(), nextOut - buffer.data()));
+			if (nextOut != buffer.Data()) {
+				WriteFile(hFile.get(), std::span(buffer.Data(), nextOut - buffer.Data()));
 			}
 			
 			break;
@@ -191,12 +195,15 @@ static HRESULT EncodeJxl(
 		}
 
 		// 缓冲区满时写入文件
-		if (nextOut == buffer.data() + buffer.size()) {
-			WriteFile(hFile.get(), buffer);
+		if (nextOut == buffer.Data() + bufferSize) {
+			WriteFile(hFile.get(), std::span(buffer.Data(), bufferSize));
+
 			// 增加缓冲区容量
-			buffer.resize(buffer.size() * 2);
-			nextOut = buffer.data();
-			availOut = buffer.size();
+			bufferSize *= 2;
+			buffer.Reset(bufferSize, for_overwrite);
+
+			nextOut = buffer.Data();
+			availOut = bufferSize;
 		}
 	}
 
