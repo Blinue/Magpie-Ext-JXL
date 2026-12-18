@@ -3,7 +3,7 @@
 <details>
 <summary>中文版</summary>
 
-这个扩展使 Magpie 可以导出 JPEG XL（.jxl）格式截图。这个插件的功能已经完善，但 Magpie 的扩展接口还不稳定，因此目前不建议使用。
+这个扩展使 Magpie 可以导出 JPEG XL（.jxl）格式截图。虽然扩展本身的功能已经完善，但 Magpie 的扩展接口还不稳定，因此目前不建议使用。
 
 ### 参数
 
